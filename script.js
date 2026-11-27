@@ -35,30 +35,103 @@ let state = {
 };
 
 // --- 1. 画像プレビュー＆分割線表示ボタン ---
-document.getElementById('preview-btn').addEventListener('click', () => {
-    const fileInput = document.getElementById('deck-image-input');
+// document.getElementById('preview-btn').addEventListener('click', () => {
+//     const fileInput = document.getElementById('deck-image-input');
+//     if (fileInput.files.length === 0) {
+//         alert('デッキ画像を選択してください');
+//         return;
+//     }
+
+//     const file = fileInput.files[0];
+//     const reader = new FileReader();
+//     reader.onload = function (e) {
+//         const img = new Image();
+//         img.onload = function () {
+//             state.loadedImage = img;
+//             showSplitPreview(img);
+//         };
+//         img.src = e.target.result;
+//     };
+//     reader.readAsDataURL(file);
+// });
+
+document.getElementById("preview-btn").addEventListener("click", async () => {
+    const fileInput = document.getElementById("deck-image-input");
     if (fileInput.files.length === 0) {
-        alert('デッキ画像を選択してください');
+        alert("デッキ画像を選択してください");
         return;
     }
 
+    const previewBtn = document.getElementById("preview-btn");
     const file = fileInput.files[0];
-    const reader = new FileReader();
-    reader.onload = function (e) {
-        const img = new Image();
-        img.onload = function () {
-            state.loadedImage = img;
-            showSplitPreview(img);
-        };
-        img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
+
+    previewBtn.disabled = true;
+
+    try {
+        // 3. 画像を読み込んでから showSplitPreview(img) を呼ぶ
+        const dataUrl = await readFileAsDataUrl(file);
+        const img = await loadImageFromDataUrl(dataUrl);
+        state.loadedImage = img;
+
+        let values = { cols: parseInt(document.getElementById('grid-cols').value),
+             rows: parseInt(document.getElementById('grid-rows').value), 
+             topOffset: parseInt(document.getElementById('top-offset')?.value) ,
+              decks: [] };
+        showSplitPreview(img, values);
+    } catch (err) {
+        console.error(err);
+        alert("ハッシュ化または照会中にエラーが発生しました: " + err.message);
+    } finally {
+        previewBtn.disabled = false;
+    }
 });
 
-function showSplitPreview(img) {
-    const cols = parseInt(document.getElementById('grid-cols').value);
-    const rows = parseInt(document.getElementById('grid-rows').value);
-    const topOffset = parseInt(document.getElementById('top-offset')?.value) || 0;
+document.getElementById("deck-load-btn").addEventListener("click", async () => {
+    const fileInput = document.getElementById("deck-image-input");
+    if (fileInput.files.length === 0) {
+        alert("デッキ画像を選択してください");
+        return;
+    }
+
+    const deckLoadBtn = document.getElementById("deck-load-btn");
+    const file = fileInput.files[0];
+
+    previewBtn.disabled = true;
+
+    try {
+        // 1. ハッシュ化（file から直接計算）
+        const hash = await calcSha256Hex(file);
+        state.currentImageHash = hash; // 後で登録したい場合に保持しておくと便利
+
+        // 2. GASで照会
+        const lookupResult = await fetchValueByKey(hash);
+        console.log("GAS照会結果:", lookupResult);
+
+        // 必要であれば照会結果を state や画面に反映
+        state.matchedValue = lookupResult.found ? lookupResult.value : null;
+
+        // 3. 画像を読み込んでから showSplitPreview(img) を呼ぶ
+        const dataUrl = await readFileAsDataUrl(file);
+        const img = await loadImageFromDataUrl(dataUrl);
+        state.loadedImage = img;
+
+        let values = { cols: parseInt(document.getElementById('grid-cols').value),
+             rows: parseInt(document.getElementById('grid-rows').value), 
+             topOffset: parseInt(document.getElementById('top-offset')?.value) ,
+              decks: [] };
+        showSplitPreview(img, values);
+    } catch (err) {
+        console.error(err);
+        alert("ハッシュ化または照会中にエラーが発生しました: " + err.message);
+    } finally {
+        previewBtn.disabled = false;
+    }
+});
+
+function showSplitPreview(img,values={cols:5,rows:3,topOffset:50,decks:[]}) {
+    const cols = values.cols;
+    const rows = values.rows;
+    const topOffset = values.topOffset;
     const canvas = document.getElementById('canvas-preview');
     const ctx = canvas.getContext('2d');
 
@@ -109,7 +182,11 @@ function showSplitPreview(img) {
 
             const isWhite = isCellMostlyWhite5Points(tempCtx, pWidth, pHeight, 210);
             const initialCount = isWhite ? 0 : 3;
-            const configObj = { imgUrl: dataUrl, count: initialCount };
+            const rawDbCount = values?.decks?.[r * cols + c];
+            const dbCount = (rawDbCount !== undefined && rawDbCount !== null)
+                ? Number(rawDbCount)
+                : initialCount;
+            const configObj = { imgUrl: dataUrl, count: dbCount };
             state.cardConfigs.push(configObj);
 
             const cellDiv = document.createElement('div');

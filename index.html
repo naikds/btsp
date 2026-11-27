@@ -12,7 +12,7 @@
     <!-- セットアップ・分割確認画面 -->
     <div id="setup-container">
         <h3>1. デッキ画像のアップロードと分割設定</h3>
-        <p>公式アプリ等で出力したデッキ画像を選択し、グリッド数を指定してください。</p>
+        <p>公式アプリ等で出力したデッキ画像を選択し、グリッド数を指定してください。<br>✨簡易DB登録ができるようになりました✨</p>
         <input type="file" id="deck-image-input" accept="image/*"><br><br>
         <label>横グリッド数: <input type="number" id="grid-cols" value="5" min="1" max="10" style="width: 50px;"></label>
         <label style="margin-left: 10px;">縦グリッド数: <input type="number" id="grid-rows" value="3" min="1" max="10"
@@ -21,6 +21,8 @@
         <br><br>
         <button class="action-btn" id="preview-btn"
             style="background: #ff9800; font-size: 0.9rem; padding: 8px 15px;">分割プレビューを表示</button>
+        <button class="action-btn" id="deck-load-btn"
+            style="background: #ff9800; font-size: 0.9rem; padding: 8px 15px;">登録済の場合(画像読み込み後)</button>
 
         <!-- プレビュー＆枚数調整セクション -->
         <div id="preview-section">
@@ -38,6 +40,8 @@
             <br>
             <button class="action-btn" id="start-game-btn"
                 style="background: #4CAF50; font-size: 1rem; padding: 10px 20px;">決定（ゲーム開始）</button>
+            <button class="action-btn" id="register-deck-btn"
+                style="background: #4CAF50; font-size: 1rem; padding: 10px 20px;">現在の枚数をDB登録(画像に紐づきます)</button>
         </div>
     </div>
 
@@ -242,6 +246,7 @@
         </div>
     </div>
 
+    <script src="deckDB.js"></script>
     <script src="script.js"></script>
 </body>
 
