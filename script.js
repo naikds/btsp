@@ -107,7 +107,9 @@ function showSplitPreview(img) {
 
             const dataUrl = tempCanvas.toDataURL();
 
-            const configObj = { imgUrl: dataUrl, count: 3 };
+            const isWhite = isCellMostlyWhite5Points(tempCtx, pWidth, pHeight, 210);
+            const initialCount = isWhite ? 0 : 3;
+            const configObj = { imgUrl: dataUrl, count: initialCount };
             state.cardConfigs.push(configObj);
 
             const cellDiv = document.createElement('div');
@@ -1159,5 +1161,78 @@ document.addEventListener('touchend', function (event) {
     }
     lastTouchEnd = now;
 }, { passive: false });
+
+//OCRテスト
+/**
+ * 指定点を中心とする円形エリアの平均RGBを取得する
+ */
+function sampleCircleAverageRGB(ctx, cx, cy, radius, maxW, maxH) {
+    const startX = Math.max(0, Math.floor(cx - radius));
+    const endX = Math.min(maxW - 1, Math.ceil(cx + radius));
+    const startY = Math.max(0, Math.floor(cy - radius));
+    const endY = Math.min(maxH - 1, Math.ceil(cy + radius));
+
+    if (endX < startX || endY < startY) {
+        return { r: 255, g: 255, b: 255 };
+    }
+
+    const width = endX - startX + 1;
+    const height = endY - startY + 1;
+    const imageData = ctx.getImageData(startX, startY, width, height).data;
+
+    let sumR = 0, sumG = 0, sumB = 0, count = 0;
+    const rSq = radius * radius;
+
+    for (let y = startY; y <= endY; y++) {
+        for (let x = startX; x <= endX; x++) {
+            const dx = x - cx;
+            const dy = y - cy;
+            if (dx * dx + dy * dy <= rSq) {
+                const idx = ((y - startY) * width + (x - startX)) * 4;
+                const alpha = imageData[idx + 3];
+                // 透過ピクセルは白背景とみなす
+                if (alpha === 0) {
+                    sumR += 255;
+                    sumG += 255;
+                    sumB += 255;
+                } else {
+                    sumR += imageData[idx];
+                    sumG += imageData[idx + 1];
+                    sumB += imageData[idx + 2];
+                }
+                count++;
+            }
+        }
+    }
+
+    if (count === 0) return { r: 255, g: 255, b: 255 };
+    return {
+        r: sumR / count,
+        g: sumG / count,
+        b: sumB / count
+    };
+}
+
+/**
+ * 中心＋中心と四隅の中間（計5点）が白かどうかを判定する
+ * @returns {boolean} 5点すべて白なら true
+ */
+function isCellMostlyWhite5Points(ctx, width, height, whiteThreshold = 242) {
+    const points = [
+        { x: width * 0.5,  y: height * 0.5 },  // 中心
+        { x: width * 0.25, y: height * 0.25 }, // 中心〜左上の中間
+        { x: width * 0.75, y: height * 0.25 }, // 中心〜右上の中間
+        { x: width * 0.25, y: height * 0.75 }, // 中心〜左下の中間
+        { x: width * 0.75, y: height * 0.75 }  // 中心〜右下の中間
+    ];
+
+    const radius = Math.max(3, Math.min(width, height) * 0.045);
+
+    return points.every(pt => {
+        const { r, g, b } = sampleCircleAverageRGB(ctx, pt.x, pt.y, radius, width, height);
+        return r >= whiteThreshold && g >= whiteThreshold && b >= whiteThreshold;
+    });
+}
+
 
 //testStart();
