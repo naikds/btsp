@@ -48,19 +48,79 @@ document.getElementById('preview-btn').addEventListener('click', () => {
         const img = new Image();
         img.onload = function () {
             state.loadedImage = img;
-            showSplitPreview(img);
+
+            let values = { cols: parseInt(document.getElementById('grid-cols').value),
+             rows: parseInt(document.getElementById('grid-rows').value), 
+             topOffset: parseInt(document.getElementById('top-offset')?.value) ,
+              decks: [] };
+
+            showSplitPreview(img,values);
         };
         img.src = e.target.result;
     };
     reader.readAsDataURL(file);
 });
 
-function showSplitPreview(img) {
-    const cols = parseInt(document.getElementById('grid-cols').value);
-    const rows = parseInt(document.getElementById('grid-rows').value);
-    const topOffset = parseInt(document.getElementById('top-offset')?.value) || 0;
+document.getElementById("deck-load-btn").addEventListener("click", async () => {
+    const fileInput = document.getElementById("deck-image-input");
+    if (fileInput.files.length === 0) {
+        alert("デッキ画像を選択してください");
+        return;
+    }
+
+    const deckLoadBtn = document.getElementById("deck-load-btn");
+    const file = fileInput.files[0];
+
+    deckLoadBtn.disabled = true;
+
+    try {
+        // 1. ハッシュ化（file から直接計算）
+        const hash = await calcSha256Hex(file);
+
+        // 2. GASで照会
+        const lookupResult = await fetchValueByKey(hash);
+        console.log("GAS照会結果:", lookupResult);
+
+        if (lookupResult.found) {
+            showLookupToast("登録済みの設定を読み込みました", "found");
+        } else {
+            showLookupToast("未登録の画像です", "not-found");
+        }
+
+        // 必要であれば照会結果を state や画面に反映
+        const matchedValue = lookupResult.found ? lookupResult.value : null;
+
+        // 3. 画像を読み込んでから showSplitPreview(img) を呼ぶ
+        const dataUrl = await readFileAsDataUrl(file);
+        const img = await loadImageFromDataUrl(dataUrl);
+        state.loadedImage = img;
+
+        let values = { cols: parseInt(document.getElementById('grid-cols').value),
+             rows: parseInt(document.getElementById('grid-rows').value), 
+             topOffset: parseInt(document.getElementById('top-offset')?.value) ,
+              decks: [] };
+        if(matchedValue){
+            values = parseJsonValue(matchedValue);
+        }
+        showSplitPreview(img, values);
+    } catch (err) {
+        console.error(err);
+        alert("ハッシュ化または照会中にエラーが発生しました: " + err.message);
+    } finally {
+        deckLoadBtn.disabled = false;
+    }
+});
+
+function showSplitPreview(img,values={cols:5,rows:3,topOffset:50,decks:[]}) {
+    const cols = values.cols;
+    const rows = values.rows;
+    const topOffset = values.topOffset;
     const canvas = document.getElementById('canvas-preview');
     const ctx = canvas.getContext('2d');
+
+    document.getElementById('grid-cols').value = cols;
+    document.getElementById('grid-rows').value = rows;
+    document.getElementById('top-offset').value = topOffset;
 
     canvas.width = img.width;
     canvas.height = img.height;
@@ -109,7 +169,11 @@ function showSplitPreview(img) {
 
             const isWhite = isCellMostlyWhite5Points(tempCtx, pWidth, pHeight, 210);
             const initialCount = isWhite ? 0 : 3;
-            const configObj = { imgUrl: dataUrl, count: initialCount };
+            const rawDbCount = values?.decks?.[r * cols + c];
+            const dbCount = (rawDbCount !== undefined && rawDbCount !== null)
+                ? Number(rawDbCount)
+                : initialCount;
+            const configObj = { imgUrl: dataUrl, count: dbCount };
             state.cardConfigs.push(configObj);
 
             const cellDiv = document.createElement('div');
@@ -190,6 +254,28 @@ document.getElementById('start-game-btn').addEventListener('pointerup', () => {
 
     for (let i = 0; i < 4; i++) {
         drawCard('hand');
+    }
+});
+
+document.getElementById('register-deck-btn').addEventListener('pointerup', async () => {
+    if (state.loadedImage) {
+            const fileInput = document.getElementById("deck-image-input");
+            const file = fileInput.files[0];
+        try {
+            const hash = await calcSha256Hex(file);
+            const deckData = state.cardConfigs.map(conf => conf.count).join(',');
+
+            let values = { cols: parseInt(document.getElementById('grid-cols').value),
+             rows: parseInt(document.getElementById('grid-rows').value), 
+             topOffset: parseInt(document.getElementById('top-offset')?.value) ,
+              decks: deckData.split(',').map(x => parseInt(x)) };
+
+            await saveValueByKey(hash, values);
+
+            showLookupToast("デッキの登録に成功しました。", "found");
+        }catch (err) {
+            showLookupToast("デッキの登録に失敗しました。", "error" );
+        }
     }
 });
 
