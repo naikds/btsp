@@ -25,6 +25,41 @@ async function fetchValueByKey(key) {
     return await res.json();
 }
 
+// GASへキーとvalueを登録・上書き（POST）
+async function saveValueByKey(key, value) {
+    const normalizedKey = String(key ?? "").trim();
+    if (!normalizedKey) {
+        throw new Error("key が空です");
+    }
+
+    const serializedValue = typeof value === "string"
+        ? value
+        : JSON.stringify(value ?? "");
+
+    // プリフライト（OPTIONS）を避けるため text/plain で送信
+    const res = await fetch(GAS_URL, {
+        method: "POST",
+        headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify({
+            key: normalizedKey,
+            value: serializedValue,
+            token: GAS_TOKEN
+        })
+    });
+
+    if (!res.ok) {
+        throw new Error(`HTTPエラー: ${res.status}`);
+    }
+
+    const data = await res.json();
+    if (!data.ok) {
+        throw new Error(data.error || "GAS登録エラー");
+    }
+    return data;
+}
+
 // DataURL から HTMLImageElement を読み込むヘルパー
 function loadImageFromDataUrl(dataUrl) {
     return new Promise((resolve, reject) => {
@@ -43,4 +78,49 @@ function readFileAsDataUrl(file) {
         reader.onerror = () => reject(new Error("ファイルの読み込みに失敗しました"));
         reader.readAsDataURL(file);
     });
+}
+
+// JSON文字列（またはオブジェクト）をキー固定なしでそのままオブジェクト化
+function parseJsonValue(rawValue) {
+    if (rawValue === null || rawValue === undefined || rawValue === "") {
+        return null;
+    }
+
+    if (typeof rawValue === "object") {
+        return rawValue;
+    }
+
+    if (typeof rawValue !== "string") {
+        return null;
+    }
+
+    try {
+        const parsed = JSON.parse(rawValue);
+        // プリミティブ値（数値・真偽値など）も含め、パースできたものをそのまま返す
+        return parsed;
+    } catch (err) {
+        console.warn("JSONのパースに失敗しました:", err);
+        return null;
+    }
+}
+
+let lookupToastTimer = null;
+
+function showLookupToast(text, type = "info", durationMs = 2500) {
+    const el = document.getElementById("lookup-toast");
+    if (!el) return;
+
+    if (lookupToastTimer) {
+        clearTimeout(lookupToastTimer);
+        lookupToastTimer = null;
+    }
+
+    el.textContent = text;
+    el.dataset.type = type;
+    el.style.display = "block";
+
+    lookupToastTimer = setTimeout(() => {
+        el.style.display = "none";
+        lookupToastTimer = null;
+    }, durationMs);
 }
