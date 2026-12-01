@@ -153,4 +153,76 @@ function initGameElements() {
     shuffleArray(state.zones.deck);
 }
 
+// ゾーン・コア・ソウルコア・選択状態を初期値に戻す（カード再生成はしない）
+function resetBoardState() {
+    state.zones.deck = [];
+    state.zones.hand = [];
+    state.zones.field1 = [];
+    state.zones.field2 = [];
+    state.zones.temp = [];
+    state.zones.free = [];
+    state.zones.trash = [];
+    state.zones.remove = [];
 
+    state.cards.forEach(card => {
+        card.core = 0;
+        card.tapped = false;
+        card.heavyTapped = false;
+        state.zones.deck.push(card.id);
+    });
+
+    shuffleArray(state.zones.deck);
+
+    state.core = {
+        void: 9999,
+        choice: 0,
+        reserve: 3,
+        life: 5,
+        trash: 0
+    };
+    state.soulCore = {
+        location: 'reserve'
+    };
+    state.selected = { type: null, id: null };
+}
+
+// 初期4枚ドロー込みのゲーム開始（初回開始・リセット共通）
+function startNewGame(initialHandCount = 4) {
+    resetBoardState();
+    renderAll();
+
+    for (let i = 0; i < initialHandCount; i++) {
+        drawCard('hand');
+    }
+}
+
+// リフレッシュ処理（トラッシュ+1をリザーブへ、ソウルコア回収、フィールド回復、1ドロー）
+function refreshTurn() {
+    state.selected = { type: null, id: null };
+    state.core.reserve += state.core.trash + 1;
+    state.core.trash = 0;
+
+    if (state.soulCore.location === 'trash') {
+        state.soulCore.location = 'reserve';
+    }
+
+    const refreshFieldCards = (fieldArray) => {
+        fieldArray.forEach(id => {
+            const cardData = findCardData(id);
+            if (!cardData) return;
+
+            if (cardData.heavyTapped) {
+                cardData.heavyTapped = false;
+                cardData.tapped = true;
+            } else if (cardData.tapped) {
+                cardData.tapped = false;
+            }
+        });
+    };
+
+    refreshFieldCards(state.zones.field1);
+    refreshFieldCards(state.zones.field2);
+
+    drawCard('hand');
+    renderAll();
+}

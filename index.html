@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>バトスピ 一人回しツール</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
@@ -255,13 +255,16 @@
     </div>
     <div id="drag-card-ghost" style="display: none; position: fixed; pointer-events: none; z-index: 9500;"></div>
 
-    <script src="state.js"></script>
-    <script src="deckDB.js"></script>
-    <script src="renderer.js"></script>
-    <script src="gameActions.js"></script>
-    <script src="setup.js"></script>
-    <script src="interactions.js"></script>
-    <script src="main.js"></script>
+    <script src="js/core/state.js"></script>
+    <script src="js/features/deckDB.js"></script>
+    <script src="js/features/sharedSync.js"></script>
+    <script src="js/core/renderer.js"></script>
+    <script src="js/core/gameActions.js"></script>
+    <script src="js/features/setup.js"></script>
+    <script src="js/ui/interactions.js"></script>
+    <script src="js/ui/dragController.js"></script>
+    <script src="js/ui/modalController.js"></script>
+    <script src="js/main.js"></script>
 </body>
 
 </html>

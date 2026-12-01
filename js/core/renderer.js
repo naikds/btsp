@@ -104,95 +104,6 @@ function renderSoulCore() {
     }
 }
 
-
-function renderModal() {
-    const mode = state.modal.mode;
-    // targetList にはカードIDの配列が入るようになる
-    const targetList = (mode === 'card-trash') ? state.zones.trash : state.zones.remove;
-
-    const titleElem = document.getElementById('modal-title');
-    titleElem.innerHTML = `${mode === 'card-trash' ? 'カードトラッシュ' : '除外ゾーン'}一覧 (<span id="modal-count">${targetList.length}</span>枚)`;
-
-    const container = document.getElementById('modal-cards-container');
-    container.innerHTML = '';
-
-    if (targetList.length === 0) {
-        container.innerHTML = `<p style="color:#aaa;">${mode === 'card-trash' ? 'トラッシュ' : '除外'}にカードはありません。</p>`;
-    }
-
-    // IDの配列を回して、マスターからカードデータを取得して描画
-    targetList.forEach(cardId => {
-        const cardData = findCardData(cardId);
-        if (!cardData) return;
-
-        const card = document.createElement('div');
-        card.className = 'card in-field';
-        if (state.modal.selectedId === cardData.id) card.classList.add('selected');
-
-        const imgWrapper = document.createElement('div');
-        imgWrapper.className = 'card-img-wrapper';
-        const img = document.createElement('img');
-        img.src = cardData.imgUrl;
-        imgWrapper.appendChild(img);
-        card.appendChild(imgWrapper);
-
-        card.addEventListener('pointerup', (e) => {
-            e.preventDefault();
-            if (state.modal.selectedId === cardData.id) {
-                state.modal.selectedId = null;
-            } else {
-                state.modal.selectedId = cardData.id;
-            }
-            renderModal();
-        });
-
-        container.appendChild(card);
-    });
-
-    updateModalToolbarState();
-}
-
-function sendToShared() {
-    // ① ウィンドウが存在して、かつ閉じられていない時だけ送る
-    if (sharedWindow && !sharedWindow.closed) {
-        let sendData = {
-            zones: {
-                deck: state.zones.deck,              // 山札（カードIDの配列）
-                hand: state.zones.hand,          // 手札（カードIDの配列）
-                field1: state.zones.field1,         // フィールド（カードIDの配列）
-                field2: state.zones.field2,         // フィールド（カードIDの配列）
-                temp: state.zones.temp,          // めくり置き場（カードIDの配列）
-                free: state.zones.free          // 一時置き場（カードIDの配列）
-            },
-            core: {
-                void: state.core.void,
-                reserve:state.core.reserve,
-                life:state.core.life,
-                trash:state.core.trash,
-                choice:state.core.choice
-            },
-            soulCore: {
-                location: state.soulCore.location, // 'reserve', 'trash', または カードID
-            },
-            modal: {
-                mode: 'card-trash',  // 'card-trash' または 'remove'
-                selectedId: null     // モーダル内で選択中のカードID
-            },
-            cards:state.cards.map(x=>({
-                id:x.id,
-                core: x.core,
-                tapped: x.tapped,
-                heavyTapped: x.heavyTapped
-            })),
-            handCount:state.zones.hand.length
-        };
-
-        sharedWindow.updateSharedBoard(sendData);
-    } else {
-        // 子ウィンドウが閉じられているときは、何もしない（あるいは必要なら無視する）
-    }
-}
-
 function createCardElementOnce(cardData) {
     const card = document.createElement('div');
     card.className = 'card';
@@ -255,7 +166,7 @@ function createCardElementOnce(cardData) {
         previewModal.style.display = 'flex';
 
         if (sharedWindow && !sharedWindow.closed && getCurrentZoneName(cardData.id) !== 'hand') {
-            sharedWindow.showPreviewModal(cardData.imgUrl);
+            showSharedPreviewModal(cardData.imgUrl)
         }
     });
 
