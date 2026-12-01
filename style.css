@@ -884,3 +884,88 @@ button.action-btn:hover {
 #lookup-toast[data-type="error"] {
     background: rgba(153, 27, 27, 0.95);
 }
+
+#inner-zone-guide {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9000;
+    border: 2px dashed rgba(255, 255, 255, 0.75);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.06);
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+/* 共通のラベルエリア設定 */
+#inner-zone-guide .guide-area {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 0.05em;
+    color: #fff;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+/* フィールド外（手札など）のときは方向ラベルを隠す */
+#inner-zone-guide.outside-field .guide-area {
+    display: none;
+}
+
+/* 上側：回復（緑系） */
+#inner-zone-guide .guide-recover {
+    top: 0;
+    left: 25%;
+    width: 50%;
+    height: 45px;
+    background: rgba(76, 175, 80, 0.45);
+    border-bottom: 1px solid rgba(76, 175, 80, 0.9);
+}
+
+/* 右側：疲労（黄・オレンジ系） */
+#inner-zone-guide .guide-tap {
+    top: 25%;
+    right: 0;
+    width: 45px;
+    height: 50%;
+    background: rgba(255, 152, 0, 0.45);
+    border-left: 1px solid rgba(255, 152, 0, 0.9);
+    writing-mode: vertical-rl;
+}
+
+/* 下側：重疲労（赤・紫系） */
+#inner-zone-guide .guide-heavy {
+    bottom: 0;
+    left: 25%;
+    width: 50%;
+    height: 45px;
+    background: rgba(244, 67, 54, 0.45);
+    border-top: 1px solid rgba(244, 67, 54, 0.9);
+}
+
+#drag-card-ghost {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9500;
+    border-radius: 4px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65);
+    transform: translate(-50%, -50%);
+    overflow: hidden;
+}
+
+#drag-card-ghost img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* ドロップ先として有効なゾーンのハイライト */
+.drag-drop-target {
+    outline: 2px solid #ffeb3b;
+    box-shadow: 0 0 14px rgba(255, 235, 59, 0.55), inset 0 0 12px rgba(255, 235, 59, 0.22);
+    background-color: rgba(255, 235, 59, 0.08) !important;
+    transition: outline 0.08s ease, box-shadow 0.08s ease, background-color 0.08s ease;
+}
