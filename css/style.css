@@ -966,5 +966,29 @@ button.action-btn:hover {
     transition: outline 0.08s ease, box-shadow 0.08s ease, background-color 0.08s ease;
 }
 
+/* --- スマホ操作・スクロール競合対策（追記分） --- */
+.card,
+.card-img-wrapper,
+#inner-zone-guide,
+#drag-card-ghost {
+    touch-action: none;
+}
 
+.temp-cards-container,
+.free-area-cards,
+.field-area-container,
+.hand-area {
+    touch-action: pan-x;
+    -webkit-overflow-scrolling: touch;
+}
+
+.modal-content {
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+}
+
+.modal-cards-grid {
+    min-height: 20vh;
+    height: auto;
+}
 
