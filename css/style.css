@@ -1014,3 +1014,21 @@ button.action-btn:hover {
     }
 }
 
+@media (max-width: 768px) {
+    .most-top-row {
+        position: sticky;
+        top: 0;
+        z-index: 500;
+        background: #123512;
+        padding: 6px 4px;
+        margin-bottom: 8px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+        align-items: center;
+    }
+
+    #playmat {
+        min-height: 100dvh;
+        padding-bottom: 24px;
+        box-sizing: border-box;
+    }
+}
