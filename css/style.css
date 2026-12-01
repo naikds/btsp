@@ -988,7 +988,18 @@ button.action-btn:hover {
 }
 
 .modal-cards-grid {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
     min-height: 20vh;
     height: auto;
+    align-items: flex-start;
+}
+
+.modal-cards-grid .card {
+    width: 80px;
+    height: auto;
+    aspect-ratio: 59 / 86;
+    flex-shrink: 0;
 }
 
