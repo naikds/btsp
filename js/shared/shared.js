@@ -93,6 +93,9 @@ window.updateSharedBoard = function(data) {
         x.innerText = state.zones.deck.length;
     });
 
+    document.getElementById('card-trash-count').innerText = state.zones.trash.length;
+    document.getElementById('remove-count').innerText = state.zones.remove.length;
+
     document.getElementById('handCount').innerHTML = `手札：${data.handCount}枚`
 
     renderZones();

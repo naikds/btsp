@@ -30,7 +30,9 @@ function sendToShared() {
                 field1: state.zones.field1,          // フィールド（カードIDの配列）
                 field2: state.zones.field2,          // フィールド（カードIDの配列）
                 temp: state.zones.temp,              // めくり置き場（カードIDの配列）
-                free: state.zones.free               // 一時置き場（カードIDの配列）
+                free: state.zones.free,               // 一時置き場（カードIDの配列）
+                trash: state.zones.trash,         // カードトラッシュ（カードデータの配列）
+                remove: state.zones.remove         // 除外ゾーン（カードデータの配列）
             },
             core: {
                 void: state.core.void,
