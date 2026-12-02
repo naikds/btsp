@@ -50,12 +50,6 @@ window.initSharedBoard = function(data){
         cachedSoulCoreElem.id = 'soul-core';
         cachedSoulCoreElem.className = 'soul-core-elem';
         cachedSoulCoreElem.innerHTML = 'SOUL<br>CORE';
-        cachedSoulCoreElem.addEventListener('pointerup', (e) => {
-            e.stopPropagation();
-            e.preventDefault();
-            state.selected = { type: 'soul', id: null };
-            renderAll();
-        });
     }
 
     // 2. 40枚分のカードデータとDOMを生成する
@@ -83,7 +77,6 @@ window.initSharedBoard = function(data){
 }
 
 window.updateSharedBoard = function(data) {
-    console.log("親からデータを受け取ったよ:", data);
     // 受け取ったデータを元に盤面の表示を更新する処理
     state.zones = data.zones;
     state.core = data.core;
@@ -95,6 +88,10 @@ window.updateSharedBoard = function(data) {
         card.tapped = paCard.tapped;
         card.heavyTapped = paCard.heavyTapped;
     })
+
+    document.querySelectorAll('[data-num="deck-count"]').forEach(x => {
+        x.innerText = state.zones.deck.length;
+    });
 
     document.getElementById('handCount').innerHTML = `手札：${data.handCount}枚`
 
