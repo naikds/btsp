@@ -1,14 +1,16 @@
-/* ==========================================================================
-   1. 共通ベーススタイル（PC・スマホ共通）
-   ========================================================================== */
 body {
     font-family: sans-serif;
     background-color: #1e1e1e;
     color: #fff;
     margin: 0;
     padding: 10px;
-    -webkit-user-select: none; /* Safari用 */
     user-select: none;
+}
+
+/* ダブルタップ拡大、ピンチズーム、デフォルトのスクロールなどを無効化する */
+body {
+    -webkit-user-select: none; /* Safari用 */
+    user-select: none;         /* 標準 */
     touch-action: manipulation;
 }
 
@@ -17,9 +19,8 @@ h1 {
     margin: 0 0 10px 0;
 }
 
-/* ==========================================================================
-   2. セットアップ・プレビュー画面
-   ========================================================================== */
+
+/* セットアップ・プレビュー画面 */
 #setup-container {
     background: #2d2d2d;
     padding: 15px;
@@ -67,13 +68,16 @@ h1 {
     background: rgba(0, 0, 0, 0.85);
     border: 3px solid #ffeb3b;
     border-radius: 8px;
+    /*padding: 8px 12px;*/
+    display: flex;
     align-items: center;
     pointer-events: auto;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.7);
     width: 100%;
     max-width: 120px;
     display: grid;
-    grid-template-columns: repeat(3, 1fr); /* 3つの要素を1:1:1で等分 */
+    /* 3つの要素を「1:1:1」の割合で等分に並べる */
+    grid-template-columns: repeat(3, 1fr); 
 }
 
 .grid-counter-badge button {
@@ -115,11 +119,9 @@ h1 {
     color: #4CAF50;
 }
 
-/* ==========================================================================
-   3. プレイマット画面・レイアウト構造
-   ========================================================================== */
-#playmat,
-#playmat-shared {
+/* プレイマット画面（横幅を揃えるための基準幅） */
+#playmat {
+    display: none;
     position: relative;
     width: 100%;
     min-height: 800px;
@@ -130,21 +132,16 @@ h1 {
     box-sizing: border-box;
 }
 
-#playmat {
-    display: none;
-}
-
 #playmat-shared {
     display: block;
-}
-
-#guide-msg {
-    background: #333;
-    padding: 5px 10px;
-    border-radius: 4px;
-    margin-bottom: 10px;
-    font-size: 0.9rem;
-    color: #ffeb3b;
+    position: relative;
+    width: 100%;
+    min-height: 800px;
+    background: #123512;
+    border: 2px solid #333;
+    border-radius: 8px;
+    padding: 10px;
+    box-sizing: border-box;
 }
 
 .zone-title {
@@ -154,9 +151,22 @@ h1 {
     border-bottom: 1px solid #444;
     padding-bottom: 2px;
 }
+@media (max-width: 768px) {
+    .zone-title {
+        font-size: 0.65rem;
+    }
+  }
 
-/* 最上段・上段レイアウト */
-.most-top-row,
+/* 最上段レイアウト：flexで幅を割り振り、中段と完全に横幅を一致させる */
+.most-top-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* 上段レイアウト：flexで幅を割り振り、中段と完全に横幅を一致させる */
 .top-row {
     display: flex;
     gap: 10px;
@@ -165,16 +175,6 @@ h1 {
     box-sizing: border-box;
 }
 
-.top-row-rows-rapper,
-.core-zones-column-rapper {
-    display: contents;
-}
-
-.notpc-only-contents {
-    display: none;
-}
-
-/* 上段の各ゾーン共通背景・ホバー */
 .deck-area,
 .temp-area,
 .free-area,
@@ -184,7 +184,6 @@ h1 {
     padding: 8px;
     border-radius: 6px;
     box-sizing: border-box;
-    cursor: pointer;
 }
 
 .deck-area:hover,
@@ -193,53 +192,56 @@ h1 {
 .card-trash-area:hover,
 .remove-area:hover,
 .field-area:hover,
-.hand-area:hover {
+.hand-area:hover{
     background: rgba(82, 66, 66, 0.5);
 }
+.core-zone:hover {
+    background: rgba(226, 113, 113, 0.5);
+}
 
-/* デッキエリア */
+/* 各ゾーンの幅配分 */
 .deck-area {
     width: 155px;
     min-height: 120px;
+    cursor: pointer;
     flex-shrink: 0;
 }
 
-.floating-deck {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-}
-
-.deck-btn-group {
-    display: flex;
-    gap: 4px;
-    flex-wrap: wrap;
-}
-
-button.action-btn {
-    background: #2196F3;
-    color: white;
-    border: none;
-    padding: 4px 6px;
-    border-radius: 4px;
+.temp-area {
+    flex-grow: 1;
+    min-width: 250px;
+    min-height: 120px;
     cursor: pointer;
-    font-size: 0.7rem;
-    white-space: nowrap;
 }
 
-button.action-btn:hover {
-    background: #0b7dda;
-}
 
-/* 一時置き場・フリーエリア */
-.temp-area,
+.temp-cards-container {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    min-height: 110px;
+    height: 65%;
+    align-items: center;
+}
+@media (max-width: 768px) {
+    .temp-area  {
+        min-width: 30px;
+        min-height: 45px;
+    }
+    .temp-cards-container{
+        min-height: 30px;
+        height: 50%;
+    }
+  }
+
 .free-area {
     flex-grow: 1;
     min-width: 250px;
     min-height: 120px;
+    cursor: pointer;
 }
 
-.temp-cards-container,
+
 .free-area-cards {
     display: flex;
     gap: 8px;
@@ -248,46 +250,58 @@ button.action-btn:hover {
     height: 65%;
     align-items: center;
 }
+@media (max-width: 768px) {
+    .free-area  {
+        min-width: 30px;
+        min-height: 45px;
+    }
+    .free-area-cards{
+        min-height: 30px;
+        height: 50%;
+    }
+  }
 
-/* トラッシュ・除外エリア */
-.card-trash-area,
-.remove-area {
+.card-trash-area {
     width: 95px;
     min-height: 90px;
+    border: 2px dashed #666;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     text-align: center;
+    cursor: pointer;
     flex-shrink: 0;
 }
 
-.card-trash-area {
-    border: 2px dashed #666;
-}
-
-.remove-area {
-    border: 2px dashed #9c27b0;
-}
-
-.card-trash-count,
-.remove-count {
+.card-trash-count {
     font-size: 1.2rem;
+    color: #ff5722;
     font-weight: bold;
     margin-top: 3px;
 }
 
-.card-trash-count {
-    color: #ff5722;
+.remove-area {
+    width: 95px;
+    min-height: 90px;
+    border: 2px dashed #9c27b0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    cursor: pointer;
+    flex-shrink: 0;
 }
 
 .remove-count {
+    font-size: 1.2rem;
     color: #e040fb;
+    font-weight: bold;
+    margin-top: 3px;
 }
 
-/* ==========================================================================
-   4. メインプレイエリア（フィールド・コアゾーン・手札）
-   ========================================================================== */
+/* メインプレイエリア（フィールド ＋ 右側の縦並びコアゾーン） */
 .main-play-row {
     display: flex;
     gap: 15px;
@@ -295,37 +309,54 @@ button.action-btn:hover {
     width: 100%;
     box-sizing: border-box;
 }
+@media (max-width: 768px) {
+    .main-play-row  {
+      flex-direction: column; /* 縦並びに変えるなど */
+    }
+  }
 
+/* 左側のフィールド群を縦に並べるコンテナ */
 .fields-column {
     display: flex;
     flex-direction: column;
     gap: 0px;
-    flex-grow: 1;
-    min-width: 0;
+    flex-grow: 1;      /* 右側のコアゾーンの横を除いた残りの幅をすべて埋める */
+    min-width: 0;      /* flexアイテムが縮みすぎたりバグるのを防ぐ */
     box-sizing: border-box;
 }
 
+/* 個別のフィールドエリア（上下それぞれ） */
 .field-area {
     width: 100%;
     background: rgba(0, 0, 0, 0.4);
     border: 2px dashed #4a7c59;
     border-radius: 8px;
     padding: 10px;
-    min-height: 50%;
+    min-height: 50%; /* 上下に分けるため少しコンパクトに */
     position: relative;
     cursor: pointer;
     box-sizing: border-box;
 }
 
-.field-area-container {
+
+.field-area-container{
     display: flex;
     gap: 58px;
     height: 100%;
     margin-left: 30px;
     overflow-x: auto;
 }
+@media (max-width: 768px) {
+    .field-area {
+        height: 20vh;
+    }
+    .field-area-container{
+        gap:35px;
+        margin-left: 8px;
+    }
+  }
 
-/* コア管理ゾーン */
+/* コア管理ゾーン群（縦並び） */
 .core-zones-column {
     display: flex;
     flex-direction: column;
@@ -333,6 +364,13 @@ button.action-btn:hover {
     width: 170px;
     flex-shrink: 0;
 }
+@media (max-width: 768px) {
+    .core-zones-column  {
+      flex-direction:row; /* 縦並びに変えるなど */
+      width:auto;
+    }
+  }
+
 
 .core-zone {
     position: relative;
@@ -343,38 +381,46 @@ button.action-btn:hover {
     cursor: pointer;
 }
 
-.core-zone:hover {
-    background: rgba(226, 113, 113, 0.5);
-}
 
-.core-zone:has(.zone-core-counter:hover),
-.core-zone:has(.soul-core-elem:hover) {
-    background: rgba(0, 0, 0, 0.35);
-}
-
-.core-zone-badge {
+.core-zone-badge{
     position: absolute;
-    top: -10px;
-    right: -10px;
-    background-color: #ff4757;
+    top: -10px;   /* 上に少しはみ出させる */
+    right: -10px;  /* 右に少しはみ出させる */
+    
+    background-color: #ff4757; /* 目立つ色（追加なら赤や青など） */
     color: white;
     padding: 4px 8px;
     border-radius: 12px;
     font-size: 12px;
     font-weight: bold;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2); /* 浮き出た感じを出すと綺麗 */
+    
+    /* 初期状態は非表示（ホバー中だけ出す） */
     display: none;
 }
 
-.core-zone-title-puls,
-.core-zone-title-minus {
+.core-zone-title-puls{display: none;}
+@media (min-width: 769px) {
+    .core-zone:hover .core-zone-title-puls{
+        color: rgb(61, 255, 36);
+        display:contents;
+    }
+}
+.core-zone:has(.zone-core-counter:hover) .core-zone-title-puls{
+    display: none;
+}
+.core-zone:has(.soul-core-elem:hover) .core-zone-title-puls{
     display: none;
 }
 
-.core-zone:has(.zone-core-counter:hover) .core-zone-title-puls,
-.core-zone:has(.soul-core-elem:hover) .core-zone-title-puls {
-    display: none;
+.core-zone-title-minus{display: none;}
+@media (min-width: 769px) {
+    .core-zone:has(.zone-core-counter:hover) .core-zone-title-minus{
+        color: rgb(255, 134, 134);
+        display: contents;
+    }
 }
+
 
 .core-zone-content {
     display: flex;
@@ -394,10 +440,16 @@ button.action-btn:hover {
     min-width: 45%;
 }
 
-.zone-core-counter:hover {
+.zone-core-counter:hover{
     background: rgba(218, 40, 40, 0.7);
 }
 
+.core-zone:has(.zone-core-counter:hover){
+    background: rgba(0, 0, 0, 0.35);
+}
+.core-zone:has(.soul-core-elem:hover){
+    background: rgba(0, 0, 0, 0.35);
+}
 .core-label {
     font-size: 0.9rem;
     color: #ffeb3b;
@@ -411,6 +463,15 @@ button.action-btn:hover {
     min-width: 24px;
     text-align: center;
 }
+
+@media (max-width: 768px) {
+    .core-label{
+        font-size: 0.6rem;
+    }
+    .core-num  {
+        font-size: 0.7rem;
+    }
+  }
 
 .core-btn-col {
     display: flex;
@@ -445,14 +506,13 @@ button.action-btn:hover {
     justify-content: center;
 }
 
-/* 手札エリア */
 .hand-area {
     background: rgba(0, 0, 0, 0.5);
     border: 2px solid #555;
     border-radius: 8px;
     padding: 10px;
     min-height: 30vh;
-    height: 30vh;
+    height:30vh;
     display: flex;
     gap: 10px;
     overflow-x: auto;
@@ -460,10 +520,14 @@ button.action-btn:hover {
     width: 100%;
     box-sizing: border-box;
 }
+@media (max-width: 768px) {
+    .hand-area {
+        min-height: 20vh;
+        height:20vh;
+    }
+}
 
-/* ==========================================================================
-   5. カード・ソウルコア関連
-   ========================================================================== */
+/* カードスタイル（サイズ：80px × 112px） */
 .card {
     height: 100%;
     aspect-ratio: 59 / 86;
@@ -525,7 +589,7 @@ button.action-btn:hover {
     pointer-events: none;
 }
 
-/* カード上のコアカウンター（フィールドでのみ表示） */
+/* カード上のコアカウンター（フィールドでのみ表示される） */
 .card:not(.in-field) .card-ui {
     display: none !important;
 }
@@ -548,58 +612,34 @@ button.action-btn:hover {
     min-width: 75%;
 }
 
-.core-badge:hover {
+.core-badge:hover{
     background: rgba(218, 40, 40, 0.7);
 }
 
-.soul-core-badge {
-    color: #ffeb3b;
-    font-weight: bold;
-}
-
-/* ソウルコア共通（カード上 & コアゾーン） */
-.card-soul-indicator,
-#soul-core {
-    background: radial-gradient(circle, #ff9800, #e65100);
-    border: 2px solid #fff;
-    border-radius: 50%;
-    color: #fff;
-    font-weight: bold;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    pointer-events: auto;
-    cursor: pointer;
-}
 
 .card-soul-indicator {
     width: 32px;
     height: 32px;
+    background: radial-gradient(circle, #ff9800, #e65100);
+    border: 2px solid #fff;
+    border-radius: 50%;
     box-shadow: 0 0 8px rgba(255, 152, 0, 0.9);
+    color: #fff;
+    font-weight: bold;
     font-size: 7px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
     line-height: 1.0;
     margin: 3px;
     align-self: flex-start;
-}
-
-#soul-core {
-    width: 42px;
-    height: 42px;
-    box-shadow: 0 0 10px rgba(255, 152, 0, 0.8);
-    font-size: 9px;
-    z-index: 100;
-    line-height: 1.1;
-    flex-shrink: 0;
+    pointer-events: auto;
+    cursor: pointer;
 }
 
 .card-soul-indicator:hover {
     box-shadow: 0 0 12px 4px #57f128;
-    border: 2px solid #57f128;
-}
-
-#soul-core:hover {
-    box-shadow: 0 0 15px 5px #57f128;
     border: 2px solid #57f128;
 }
 
@@ -608,14 +648,80 @@ button.action-btn:hover {
     border: 2px solid #ffeb3b;
 }
 
+#soul-core {
+    width: 42px;
+    height: 42px;
+    background: radial-gradient(circle, #ff9800, #e65100);
+    border: 2px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 10px rgba(255, 152, 0, 0.8);
+    color: #fff;
+    font-weight: bold;
+    font-size: 9px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    z-index: 100;
+    text-align: center;
+    line-height: 1.1;
+    flex-shrink: 0;
+    pointer-events: auto;
+}
+
+#soul-core:hover{
+    box-shadow: 0 0 15px 5px #57f128;
+    border: 2px solid #57f128;
+}
+
 #soul-core.selected {
     box-shadow: 0 0 15px 5px #ffeb3b;
     border: 2px solid #ffeb3b;
 }
+@media (max-width: 768px) {
+    #soul-core {
+        margin-top: 20px;
+    }
+  }
 
-/* ==========================================================================
-   6. モーダル・トースト・ドラッグ操作・タッチ補助
-   ========================================================================== */
+
+.floating-deck {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.deck-btn-group {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+button.action-btn {
+    background: #2196F3;
+    color: white;
+    border: none;
+    padding: 4px 6px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.7rem;
+    white-space: nowrap;
+}
+
+button.action-btn:hover {
+    background: #0b7dda;
+}
+
+#guide-msg {
+    background: #333;
+    padding: 5px 10px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+    color: #ffeb3b;
+}
+
+/* モーダルウィンドウ（カードトラッシュ・除外一覧用） */
 #list-modal {
     display: none;
     position: fixed;
@@ -638,11 +744,10 @@ button.action-btn:hover {
     height: 65vh;
     overflow-y: auto;
     box-sizing: border-box;
-    touch-action: pan-y;
-    -webkit-overflow-scrolling: touch;
 }
 
 .modal-header {
+    /* display: flex; */
     justify-content: space-between;
     align-items: center;
     margin-bottom: 10px;
@@ -651,6 +756,7 @@ button.action-btn:hover {
 }
 
 .modal-toolbar {
+    /* display: flex; */
     gap: 8px;
     margin-bottom: 12px;
     background: rgba(0, 0, 0, 0.3);
@@ -669,16 +775,7 @@ button.action-btn:hover {
     display: flex;
     gap: 10px;
     flex-wrap: wrap;
-    min-height: 20vh;
-    height: auto;
-    align-items: flex-start;
-}
-
-.modal-cards-grid .card {
-    width: 80px;
-    height: auto;
-    aspect-ratio: 59 / 86;
-    flex-shrink: 0;
+    height: 20vh;
 }
 
 .close-modal-btn {
@@ -694,24 +791,58 @@ button.action-btn:hover {
     background: #d32f2f;
 }
 
-/* カード拡大プレビューモーダル */
+.soul-core-badge {
+    color: #ffeb3b; /* あるいは好みの赤色 */
+    font-weight: bold;
+}
+
+/*カードをプレビューする*/
 #card-preview-modal {
     display: none;
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    top: 0; left: 0; width: 100%; height: 100%;
     background: rgba(0, 0, 0, 0.7);
     justify-content: center;
     align-items: center;
     z-index: 9999;
 }
-
 #card-preview-modal img {
-    height: 80vh;
+    height:80vh;
     border-radius: 8px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+
+.top-row-rows-rapper{
+    display: contents;
+}
+
+@media (max-width: 768px) {
+    .top-row-rows-rapper  {
+        display: block;
+    }
+  }
+
+.core-zones-column-rapper{
+    display: contents;
+}
+@media (max-width: 768px) {
+    .core-zones-column-rapper  {
+        display: block;
+    }
+  }
+
+@media (max-width: 768px) {
+.pc-only-contents{
+    display: none;
+}
+}
+.notpc-only-contents{
+    display: none;
+}
+@media (max-width: 768px) {
+    .notpc-only-contents{
+        display: contents;
+    }
 }
 
 /* カードのタップ判定用透明オーバーレイ */
@@ -725,7 +856,6 @@ button.action-btn:hover {
     touch-action: manipulation;
 }
 
-/* 通知トースト */
 #lookup-toast {
     position: fixed;
     top: 20px;
@@ -738,7 +868,7 @@ button.action-btn:hover {
     color: #fff;
     font-size: 14px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-    pointer-events: none;
+    pointer-events: none; /* 背後のボタン操作を邪魔しない */
 }
 
 #lookup-toast[data-type="found"] {
@@ -753,7 +883,6 @@ button.action-btn:hover {
     background: rgba(153, 27, 27, 0.95);
 }
 
-/* ドラッグ操作・ゾーン内方向ガイド */
 #inner-zone-guide {
     position: fixed;
     pointer-events: none;
@@ -765,6 +894,7 @@ button.action-btn:hover {
     overflow: hidden;
 }
 
+/* 共通のラベルエリア設定 */
 #inner-zone-guide .guide-area {
     position: absolute;
     display: flex;
@@ -777,6 +907,7 @@ button.action-btn:hover {
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }
 
+/* フィールド外（手札など）のときは方向ラベルを隠す */
 #inner-zone-guide.outside-field .guide-area {
     display: none;
 }
@@ -827,6 +958,7 @@ button.action-btn:hover {
     display: block;
 }
 
+/* ドロップ先として有効なゾーンのハイライト */
 .drag-drop-target {
     outline: 2px solid #ffeb3b;
     box-shadow: 0 0 14px rgba(255, 235, 59, 0.55), inset 0 0 12px rgba(255, 235, 59, 0.22);
@@ -834,9 +966,9 @@ button.action-btn:hover {
     transition: outline 0.08s ease, box-shadow 0.08s ease, background-color 0.08s ease;
 }
 
-/* タッチ操作・横スクロール制御 */
-.card.is-drag-active,
-.card.is-drag-active .card-img-wrapper,
+/* --- スマホ操作・スクロール競合対策（追記分） --- */
+.card,
+.card-img-wrapper,
 #inner-zone-guide,
 #drag-card-ghost {
     touch-action: none;
@@ -850,48 +982,39 @@ button.action-btn:hover {
     -webkit-overflow-scrolling: touch;
 }
 
+.modal-content {
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+}
 
-/* ==========================================================================
-   7. PC用レイアウト・ホバー調整（769px以上）
-   ========================================================================== */
-@media (min-width: 769px) {
-    .core-zone:hover .core-zone-title-puls {
-        color: rgb(61, 255, 36);
-        display: contents;
-    }
+.modal-cards-grid {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    min-height: 20vh;
+    height: auto;
+    align-items: flex-start;
+}
 
-    .core-zone:has(.zone-core-counter:hover) .core-zone-title-minus {
-        color: rgb(255, 134, 134);
-        display: contents;
+.modal-cards-grid .card {
+    width: 80px;
+    height: auto;
+    aspect-ratio: 59 / 86;
+    flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+    .hand-area {
+        min-height: 20vh;
+        height: 20vh;
+        padding: 12px 18px;
+        gap: 14px;
+        touch-action: pan-x;
+        -webkit-overflow-scrolling: touch;
     }
 }
 
-
-/* ==========================================================================
-   8. スマホ用レイアウト調整（768px以下）
-   ========================================================================== */
 @media (max-width: 768px) {
-    /* 表示切替 */
-    .pc-only-contents {
-        display: none;
-    }
-
-    .notpc-only-contents {
-        display: contents;
-    }
-
-    .top-row-rows-rapper,
-    .core-zones-column-rapper {
-        display: block;
-    }
-
-    /* プレイマット全体・最上段固定ヘッダー */
-    #playmat {
-        min-height: 100dvh;
-        padding-bottom: 24px;
-        box-sizing: border-box;
-    }
-
     .most-top-row {
         position: sticky;
         top: 0;
@@ -903,68 +1026,9 @@ button.action-btn:hover {
         align-items: center;
     }
 
-    /* 各ゾーンのコンパクト化 */
-    .zone-title {
-        font-size: 0.65rem;
-    }
-
-    .temp-area,
-    .free-area {
-        min-width: 30px;
-        min-height: 45px;
-    }
-
-    .temp-cards-container,
-    .free-area-cards {
-        min-height: 30px;
-        height: 50%;
-    }
-
-    /* メインプレイエリア（縦並び化） */
-    .main-play-row {
-        flex-direction: column;
-    }
-
-    .field-area {
-        height: 20vh;
-    }
-
-    .field-area-container {
-        gap: 35px;
-        margin-left: 8px;
-    }
-
-    /* コア管理ゾーン（横並び化） */
-    .core-zones-column {
-        flex-direction: row;
-        width: auto;
-    }
-
-    .core-label {
-        font-size: 0.6rem;
-    }
-
-    .core-num {
-        font-size: 0.7rem;
-    }
-
-    #soul-core {
-        margin-top: 20px;
-    }
-
-    /* 手札エリア */
-    .hand-area {
-        min-height: 20vh;
-        height: 20vh;
-        padding: 12px 18px;
-        gap: 14px;
-        touch-action: pan-x;
-        -webkit-overflow-scrolling: touch;
-    }
-
-    /* 指を置いた直後は横スクロールを優先し、ドラッグ確定時（.is-drag-active）のみ none にする */
-    .card:not(.is-drag-active),
-    .card:not(.is-drag-active) .card-img-wrapper {
-        touch-action: auto;
+    #playmat {
+        min-height: 100dvh;
+        padding-bottom: 24px;
+        box-sizing: border-box;
     }
 }

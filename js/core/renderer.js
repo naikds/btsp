@@ -125,7 +125,7 @@ function createCardElementOnce(cardData) {
     const coreBadge = document.createElement('div');
     coreBadge.className = 'core-badge';
     coreBadge.innerHTML = `<span>C:0</span>`;
-
+    
     ui.addEventListener('pointerup', (e) => {
         state.selected = { type: null, id: null };
         e.preventDefault();
@@ -136,31 +136,23 @@ function createCardElementOnce(cardData) {
         }
     });
     ui.appendChild(coreBadge);
-
+    
     imgWrapper.addEventListener('pointerdown', (e) => {
         e.stopPropagation();
-
-        const snapshot = {
-            cardData: cardData,
-            imgWrapper: imgWrapper,
-            tapped: cardData.tapped,
-            heavyTapped: cardData.heavyTapped,
-            zone: getCurrentZoneName(card.id),
-            core: cardData.core,
-            soulCore: state.soulCore.location
-        };
-
-        if (shouldDelayDragOnMobile(e)) {
-            startPendingMobileDrag(e, snapshot, 45);
-            return;
-        }
-
         e.target.setPointerCapture(e.pointerId);
         isDragging = true;
         hasMovedToDrag = false;
         dragStartX = e.clientX;
         dragStartY = e.clientY;
-        dragDataSnap = snapshot;
+        dragDataSnap = {
+            cardData:cardData,
+            imgWrapper:imgWrapper,
+            tapped:cardData.tapped,
+            heavyTapped:cardData.heavyTapped,
+            zone:getCurrentZoneName(card.id),
+            core:cardData.core,
+            soulCore:state.soulCore.location
+        };
         startLongPressTimer(imgWrapper, 45);
     });
 
