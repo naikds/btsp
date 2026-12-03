@@ -154,7 +154,6 @@ function createCardElementOnce(cardData) {
             imgWrapper:imgWrapper,
             pointerId: e.pointerId,
             scrollContainer: scrollContainer,
-            startScrollLeft: scrollContainer ? scrollContainer.scrollLeft : 0,
             tapped:cardData.tapped,
             heavyTapped:cardData.heavyTapped,
             zone:getCurrentZoneName(card.id),

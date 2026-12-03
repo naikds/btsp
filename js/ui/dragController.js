@@ -142,6 +142,24 @@ function resetDragTransientUI(cardId = null) {
     } else {
         clearAllCardStatePreviews();
     }
+
+    const targetCardElem =
+        (cardId && document.querySelector(`.card[data-card-id="${cardId}"]`)) ||
+        dragDataSnap?.imgWrapper?.closest?.('.card') ||
+        null;
+    if (targetCardElem) {
+        targetCardElem.classList.remove('action-armed');
+    }
+
+    if (dragDataSnap?.imgWrapper && typeof dragDataSnap.pointerId === 'number') {
+        try {
+            if (dragDataSnap.imgWrapper.hasPointerCapture?.(dragDataSnap.pointerId)) {
+                dragDataSnap.imgWrapper.releasePointerCapture(dragDataSnap.pointerId);
+            }
+        } catch (err) {
+            // キャプチャ解除済みの場合のエラー対策
+        }
+    }
 }
 
 // --- 縦長基準矩形・長押しガイド ---
@@ -209,6 +227,20 @@ let isCardActionArmed = false;
 function armCardAction(targetElem, padding = INNER_ZONE_PADDING) {
     isCardActionArmed = true;
     isLongPressActive = true;
+
+    
+    const cardElem = targetElem?.closest?.('.card') || null;
+    if (cardElem) {
+        cardElem.classList.add('action-armed');
+    }
+    if (targetElem && typeof dragDataSnap?.pointerId === 'number') {
+        try {
+            targetElem.setPointerCapture(dragDataSnap.pointerId);
+        } catch (err) {
+            // 要素がDOMから外れている場合などのエラー対策
+        }
+    }
+
     if (targetElem) {
         showInnerZoneGuide(targetElem, padding);
     }
@@ -248,9 +280,14 @@ document.addEventListener('pointermove', (e) => {
 
         if (Math.hypot(dxFromStart, dyFromStart) >= SCROLL_THRESHOLD_PX) {
             cancelLongPressTimer();
-            if (dragDataSnap.scrollContainer) {
-                e.preventDefault();
-                dragDataSnap.scrollContainer.scrollLeft = dragDataSnap.startScrollLeft - dxFromStart;
+            if (dragDataSnap.imgWrapper && typeof dragDataSnap.pointerId === 'number') {
+                try {
+                    if (dragDataSnap.imgWrapper.hasPointerCapture?.(dragDataSnap.pointerId)) {
+                        dragDataSnap.imgWrapper.releasePointerCapture(dragDataSnap.pointerId);
+                    }
+                } catch (err) {
+                    // キャプチャ解除済みの場合のエラー対策
+                }
             }
         }
         return;
