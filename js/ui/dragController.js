@@ -52,6 +52,33 @@ function setCardGhostDimmed(cardId, isDimmed) {
     }
 }
 
+// function showDragGhost(targetElem, clientX, clientY) {
+//     const ghost = document.getElementById('drag-card-ghost');
+//     if (!ghost || !targetElem) return;
+
+//     const baseRect = getPortraitBaseRect(targetElem);
+//     if (!baseRect) return;
+
+//     const cardId = dragDataSnap?.cardData?.id ?? null;
+//     if (hiddenCardIdDuringDrag && hiddenCardIdDuringDrag !== cardId) {
+//         setCardGhostDimmed(hiddenCardIdDuringDrag, false);
+//     }
+//     hiddenCardIdDuringDrag = cardId;
+//     setCardGhostDimmed(hiddenCardIdDuringDrag, true);
+
+//     const imgElem = targetElem.querySelector?.('img') || dragDataSnap?.imgWrapper?.querySelector?.('img');
+//     if (imgElem && imgElem.src) {
+//         ghost.innerHTML = `<img src="${imgElem.src}" alt="">`;
+//     } else {
+//         ghost.innerHTML = '';
+//     }
+
+//     ghost.style.width = `${baseRect.width}px`;
+//     ghost.style.height = `${baseRect.height}px`;
+//     ghost.style.left = `${clientX}px`;
+//     ghost.style.top = `${clientY}px`;
+//     ghost.style.display = 'block';
+// }
 function showDragGhost(targetElem, clientX, clientY) {
     const ghost = document.getElementById('drag-card-ghost');
     if (!ghost || !targetElem) return;
@@ -131,82 +158,17 @@ function clearHighlightedDropZone() {
     }
 }
 
-function ensureCardPointerCaptured() {
-    const targetElem = dragDataSnap?.imgWrapper;
-    const pointerId = dragDataSnap?.pointerId;
-    if (!targetElem || typeof pointerId !== 'number') return;
-
-    try {
-        if (!targetElem.hasPointerCapture?.(pointerId)) {
-            targetElem.setPointerCapture(pointerId);
-        }
-    } catch (err) {
-        // 要素がDOMから外れている場合などのエラー対策
-    }
-}
-
-function releaseCardPointerCaptured() {
-    const targetElem = dragDataSnap?.imgWrapper;
-    const pointerId = dragDataSnap?.pointerId;
-    if (!targetElem || typeof pointerId !== 'number') return;
-
-    try {
-        if (targetElem.hasPointerCapture?.(pointerId)) {
-            targetElem.releasePointerCapture(pointerId);
-        }
-    } catch (err) {
-        // キャプチャ解除済みの場合のエラー対策
-    }
-}
-
-function getTargetScrollContainer() {
-    if (dragDataSnap?.scrollContainer) {
-        return dragDataSnap.scrollContainer;
-    }
-    const cardElem = dragDataSnap?.imgWrapper?.closest?.('.card') || null;
-    return cardElem?.closest?.('.temp-cards-container, .free-area-cards, .field-area-container, .hand-area') || null;
-}
-
-function lockParentScrollContainer() {
-    const scrollContainer = getTargetScrollContainer();
-    if (scrollContainer) {
-        scrollContainer.classList.add('scroll-locked');
-    }
-}
-
-function unlockParentScrollContainer() {
-    const scrollContainer = getTargetScrollContainer();
-    if (scrollContainer) {
-        scrollContainer.classList.remove('scroll-locked');
-    }
-    document.querySelectorAll('.scroll-locked').forEach(elem => {
-        elem.classList.remove('scroll-locked');
-    });
-}
-
-
 function resetDragTransientUI(cardId = null) {
     pendingDropZoneName = null;
     pendingCardState = null;
     clearHighlightedDropZone();
     hideDragGhost();
     hideInnerZoneGuide();
-    unlockParentScrollContainer();
     if (cardId) {
         clearCardStatePreview(cardId);
     } else {
         clearAllCardStatePreviews();
     }
-
-    const targetCardElem =
-        (cardId && document.querySelector(`.card[data-card-id="${cardId}"]`)) ||
-        dragDataSnap?.imgWrapper?.closest?.('.card') ||
-        null;
-    if (targetCardElem) {
-        targetCardElem.classList.remove('action-armed');
-    }
-
-    releaseCardPointerCaptured();
 }
 
 // --- 縦長基準矩形・長押しガイド ---
@@ -268,33 +230,13 @@ function hideInnerZoneGuide() {
     guide.style.display = 'none';
 }
 
-const SCROLL_THRESHOLD_PX = 6;
-let isCardActionArmed = false;
-
-function armCardAction(targetElem, padding = INNER_ZONE_PADDING) {
-    isCardActionArmed = true;
-    isLongPressActive = true;
-
-
-    const cardElem = targetElem?.closest?.('.card') || null;
-    if (cardElem) {
-        cardElem.classList.add('action-armed');
-    }
-    lockParentScrollContainer();
-    ensureCardPointerCaptured();
-
-    if (targetElem) {
-        showInnerZoneGuide(targetElem, padding);
-    }
-}
-
 function startLongPressTimer(targetElem, padding = INNER_ZONE_PADDING) {
     cancelLongPressTimer();
-    isCardActionArmed = false;
     longPressTimer = setTimeout(() => {
         longPressTimer = null;
         if (isDragging && targetElem) {
-            armCardAction(targetElem, padding);
+            isLongPressActive = true;
+            showInnerZoneGuide(targetElem, padding);
         }
     }, LONG_PRESS_DELAY_MS);
 }
@@ -306,32 +248,12 @@ function cancelLongPressTimer() {
     }
     isLongPressActive = false;
     hideInnerZoneGuide();
-    if (!isCardActionArmed) {
-        unlockParentScrollContainer();
-    }
 }
 
 // --- ポインター移動（ドラッグ中のゴースト追従・ゾーンハイライト・状態プレビュー） ---
 document.addEventListener('pointermove', (e) => {
     if (!isDragging || !dragDataSnap) return;
-
-    const cursorX = e.clientX;
-    const cursorY = e.clientY;
-
-    // 【タイマー前】スクロール制御のみ（疲労・ドラッグには入らない）
-    if (!isCardActionArmed) {
-        const dxFromStart = cursorX - dragStartX;
-        const dyFromStart = cursorY - dragStartY;
-
-        if (Math.hypot(dxFromStart, dyFromStart) >= SCROLL_THRESHOLD_PX) {
-            cancelLongPressTimer();
-            releaseCardPointerCaptured();
-        }
-        return;
-    }
-
     e.preventDefault();
-    ensureCardPointerCaptured();
 
     if (isLongPressActive && dragDataSnap?.imgWrapper) {
         showInnerZoneGuide(dragDataSnap.imgWrapper, INNER_ZONE_PADDING);
@@ -340,6 +262,8 @@ document.addEventListener('pointermove', (e) => {
     const baseRect = getPortraitBaseRect(dragDataSnap.imgWrapper);
     if (!baseRect) return;
 
+    const cursorX = e.clientX;
+    const cursorY = e.clientY;
     const padding = INNER_ZONE_PADDING;
 
     const innerLeft = baseRect.left - padding;
@@ -509,7 +433,6 @@ document.addEventListener('pointerup', (e) => {
     isDragging = false;
     hasMovedToDrag = false;
     dragDataSnap = null;
-    isCardActionArmed = false;
 }, true);
 
 document.addEventListener('pointercancel', (e) => {
@@ -525,5 +448,4 @@ document.addEventListener('pointercancel', (e) => {
     isDragging = false;
     hasMovedToDrag = false;
     dragDataSnap = null;
-    isCardActionArmed = false;
 });

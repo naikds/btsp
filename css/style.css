@@ -967,24 +967,11 @@ button.action-btn:hover {
 }
 
 /* --- スマホ操作・スクロール競合対策（追記分） --- */
-.card.action-armed,
-.card.action-armed *,
+.card,
+.card-img-wrapper,
 #inner-zone-guide,
 #drag-card-ghost {
     touch-action: none;
-}
-
-
-.temp-cards-container.scroll-locked,
-.free-area-cards.scroll-locked,
-.field-area-container.scroll-locked,
-.hand-area.scroll-locked {
-    overflow-x: hidden;
-}
-
-.card,
-.card-img-wrapper {
-    touch-action: pan-x;
 }
 
 .temp-cards-container,

@@ -140,11 +140,6 @@ function createCardElementOnce(cardData) {
     imgWrapper.addEventListener('pointerdown', (e) => {
         e.stopPropagation();
         e.target.setPointerCapture(e.pointerId);
-
-        const scrollContainer = imgWrapper.closest(
-            '.hand-area, .field-area-container, .temp-cards-container, .free-area-cards'
-        );
-
         isDragging = true;
         hasMovedToDrag = false;
         dragStartX = e.clientX;
@@ -152,8 +147,6 @@ function createCardElementOnce(cardData) {
         dragDataSnap = {
             cardData:cardData,
             imgWrapper:imgWrapper,
-            pointerId: e.pointerId,
-            scrollContainer: scrollContainer,
             tapped:cardData.tapped,
             heavyTapped:cardData.heavyTapped,
             zone:getCurrentZoneName(card.id),
