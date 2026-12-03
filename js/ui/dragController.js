@@ -131,6 +131,34 @@ function clearHighlightedDropZone() {
     }
 }
 
+function ensureCardPointerCaptured() {
+    const targetElem = dragDataSnap?.imgWrapper;
+    const pointerId = dragDataSnap?.pointerId;
+    if (!targetElem || typeof pointerId !== 'number') return;
+
+    try {
+        if (!targetElem.hasPointerCapture?.(pointerId)) {
+            targetElem.setPointerCapture(pointerId);
+        }
+    } catch (err) {
+        // 要素がDOMから外れている場合などのエラー対策
+    }
+}
+
+function releaseCardPointerCaptured() {
+    const targetElem = dragDataSnap?.imgWrapper;
+    const pointerId = dragDataSnap?.pointerId;
+    if (!targetElem || typeof pointerId !== 'number') return;
+
+    try {
+        if (targetElem.hasPointerCapture?.(pointerId)) {
+            targetElem.releasePointerCapture(pointerId);
+        }
+    } catch (err) {
+        // キャプチャ解除済みの場合のエラー対策
+    }
+}
+
 function resetDragTransientUI(cardId = null) {
     pendingDropZoneName = null;
     pendingCardState = null;
@@ -151,15 +179,7 @@ function resetDragTransientUI(cardId = null) {
         targetCardElem.classList.remove('action-armed');
     }
 
-    if (dragDataSnap?.imgWrapper && typeof dragDataSnap.pointerId === 'number') {
-        try {
-            if (dragDataSnap.imgWrapper.hasPointerCapture?.(dragDataSnap.pointerId)) {
-                dragDataSnap.imgWrapper.releasePointerCapture(dragDataSnap.pointerId);
-            }
-        } catch (err) {
-            // キャプチャ解除済みの場合のエラー対策
-        }
-    }
+    releaseCardPointerCaptured();
 }
 
 // --- 縦長基準矩形・長押しガイド ---
@@ -233,13 +253,7 @@ function armCardAction(targetElem, padding = INNER_ZONE_PADDING) {
     if (cardElem) {
         cardElem.classList.add('action-armed');
     }
-    if (targetElem && typeof dragDataSnap?.pointerId === 'number') {
-        try {
-            targetElem.setPointerCapture(dragDataSnap.pointerId);
-        } catch (err) {
-            // 要素がDOMから外れている場合などのエラー対策
-        }
-    }
+    ensureCardPointerCaptured();
 
     if (targetElem) {
         showInnerZoneGuide(targetElem, padding);
@@ -280,20 +294,13 @@ document.addEventListener('pointermove', (e) => {
 
         if (Math.hypot(dxFromStart, dyFromStart) >= SCROLL_THRESHOLD_PX) {
             cancelLongPressTimer();
-            if (dragDataSnap.imgWrapper && typeof dragDataSnap.pointerId === 'number') {
-                try {
-                    if (dragDataSnap.imgWrapper.hasPointerCapture?.(dragDataSnap.pointerId)) {
-                        dragDataSnap.imgWrapper.releasePointerCapture(dragDataSnap.pointerId);
-                    }
-                } catch (err) {
-                    // キャプチャ解除済みの場合のエラー対策
-                }
-            }
+            releaseCardPointerCaptured();
         }
         return;
     }
 
     e.preventDefault();
+    ensureCardPointerCaptured();
 
     if (isLongPressActive && dragDataSnap?.imgWrapper) {
         showInnerZoneGuide(dragDataSnap.imgWrapper, INNER_ZONE_PADDING);
