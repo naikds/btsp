@@ -974,6 +974,14 @@ button.action-btn:hover {
     touch-action: none;
 }
 
+
+.temp-cards-container.scroll-locked,
+.free-area-cards.scroll-locked,
+.field-area-container.scroll-locked,
+.hand-area.scroll-locked {
+    overflow-x: hidden;
+}
+
 .card,
 .card-img-wrapper {
     touch-action: pan-x;
