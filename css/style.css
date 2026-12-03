@@ -968,7 +968,7 @@ button.action-btn:hover {
 
 /* --- スマホ操作・スクロール競合対策（追記分） --- */
 .card.action-armed,
-.card.action-armed .card-img-wrapper,
+.card.action-armed *,
 #inner-zone-guide,
 #drag-card-ghost {
     touch-action: none;
