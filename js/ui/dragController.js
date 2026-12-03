@@ -531,3 +531,74 @@ document.addEventListener('pointercancel', (e) => {
     releasePointerCaptureSafely(e);
     resetDragStateFlags(dragDataSnap?.cardData?.id ?? null);
 });
+
+// --- スマホ確認用：画面左上の簡易デバッグ表示 ---
+let dragDebugCancelCount = 0;
+let dragDebugLastEvent = 'init';
+
+function ensureDragDebugOverlay() {
+    let el = document.getElementById('drag-debug-overlay');
+    if (el) return el;
+
+    el = document.createElement('div');
+    el.id = 'drag-debug-overlay';
+    el.style.cssText = [
+        'position: fixed',
+        'top: 4px',
+        'left: 4px',
+        'z-index: 10000',
+        'background: rgba(0, 0, 0, 0.8)',
+        'color: #0f0',
+        'font-size: 11px',
+        'line-height: 1.35',
+        'padding: 4px 6px',
+        'border-radius: 4px',
+        'pointer-events: none',
+        'font-family: monospace',
+        'white-space: pre'
+    ].join(';');
+    document.body.appendChild(el);
+    return el;
+}
+
+function updateDragDebugOverlay(extra = '') {
+    const el = ensureDragDebugOverlay();
+    const zone = dragDataSnap?.zone ?? pendingMobileDrag?.snap?.zone ?? '-';
+    const cardId = dragDataSnap?.cardData?.id ?? pendingMobileDrag?.snap?.cardData?.id ?? '-';
+    const hasClass = cardId !== '-' ? Boolean(getCardElement(cardId)?.classList.contains('is-drag-active')) : false;
+
+    el.textContent = [
+        `evt: ${dragDebugLastEvent}${extra ? ' (' + extra + ')' : ''}`,
+        `zone: ${zone} | drag: ${Boolean(isDragging)} | lp: ${Boolean(isLongPressActive)}`,
+        `pending: ${Boolean(pendingMobileDrag)} | activeCls: ${hasClass} | cancel: ${dragDebugCancelCount}`
+    ].join('\n');
+}
+
+// 既存イベントに状態更新を差し込む
+document.addEventListener('pointermove', () => {
+    dragDebugLastEvent = 'move';
+    updateDragDebugOverlay();
+}, { passive: true });
+
+document.addEventListener('pointerup', () => {
+    dragDebugLastEvent = 'up';
+    updateDragDebugOverlay();
+}, true);
+
+document.addEventListener('pointercancel', (e) => {
+    dragDebugCancelCount += 1;
+    dragDebugLastEvent = 'cancel';
+    updateDragDebugOverlay(`pid=${e.pointerId}`);
+}, true);
+
+const _origStartPendingMobileDrag = startPendingMobileDrag;
+startPendingMobileDrag = function (...args) {
+    dragDebugLastEvent = 'pendStart';
+    updateDragDebugOverlay();
+    const res = _origStartPendingMobileDrag.apply(this, args);
+    setTimeout(() => {
+        dragDebugLastEvent = 'timerFired';
+        updateDragDebugOverlay();
+    }, LONG_PRESS_DELAY_MS + 10);
+    return res;
+};
