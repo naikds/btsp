@@ -35,6 +35,7 @@ let state = {
 };
 
 let sharedWindow = null; 
+let sharedComplate = false;
 
 // --- グローバルまたは状態オブジェクトにソウルコアのDOMを持たせる ---
 let cachedSoulCoreElem = null;

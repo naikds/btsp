@@ -8,21 +8,16 @@ window.onChildReady = function () {
     console.log("子から準備完了の合図を受け取りました！初期データを送ります。");
 
     if (sharedWindow && !sharedWindow.closed) {
-        const clone_cards = [];
-        state.cards.forEach(card => {
-            const c_card = {
-                id: card.id,
-                imgUrl: card.imgUrl,
-            };
-            clone_cards.push(c_card);
-        });
-        sharedWindow.initSharedBoard(clone_cards);
+        initShared();
     }
 };
 
 function sendToShared() {
     // ウィンドウが存在して、かつ閉じられていない時だけ送る
     if (sharedWindow && !sharedWindow.closed) {
+        if (!sharedComplate) {
+            initShared();
+        }
         let sendData = {
             zones: {
                 deck: state.zones.deck,              // 山札（カードIDの配列）
@@ -59,6 +54,19 @@ function sendToShared() {
 
         sharedWindow.updateSharedBoard(sendData);
     }
+}
+
+function initShared() {
+    const clone_cards = [];
+    state.cards.forEach(card => {
+        const c_card = {
+            id: card.id,
+            imgUrl: card.imgUrl,
+        };
+        clone_cards.push(c_card);
+    });
+    sharedComplate = true;
+    sharedWindow.initSharedBoard(clone_cards);
 }
 
 function showSharedPreviewModal(imgUrl) {

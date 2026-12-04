@@ -237,6 +237,9 @@ document.getElementById('start-game-btn').addEventListener('pointerup', () => {
     document.getElementById('setup-container').style.display = 'none';
     document.getElementById('playmat').style.display = 'block';
 
+    //共有情報を初期化
+    sharedComplate = false;
+
     renderAll();
 
     for (let i = 0; i < 4; i++) {
